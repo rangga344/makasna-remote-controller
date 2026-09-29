@@ -351,8 +351,8 @@ class _CameraBroadcasterScreenState extends State<CameraBroadcasterScreen>
     if (_controller == null || !_isInitialized) return;
 
     final gateway = context.read<GatewayProvider>();
-    final serverHost = gateway.config.host.isEmpty ? '139.190.97.109' : gateway.config.host;
-    final rtmpUrl = 'rtmp://$serverHost:1935/live';
+    final serverHost = gateway.config.cleanHost.isEmpty ? '139.190.97.109' : gateway.config.cleanHost;
+    final rtmpUrl = 'rtmp://$serverHost:1935';
 
     if (_isStreaming) {
       final confirm = await showDialog<bool>(
@@ -458,7 +458,7 @@ class _CameraBroadcasterScreenState extends State<CameraBroadcasterScreen>
 
   void _showConfigurationModal() {
     final gateway = context.read<GatewayProvider>();
-    final serverHost = gateway.config.host.isEmpty ? '139.190.97.109' : gateway.config.host;
+    final serverHost = gateway.config.cleanHost.isEmpty ? '139.190.97.109' : gateway.config.cleanHost;
     final rtmpIngestUrl = 'rtmp://$serverHost:1935/live/$_streamKey';
     final srtIngestUrl = 'srt://$serverHost:8890?streamid=publish:live/$_streamKey&latency=2000000';
     final srtReadUrl = 'srt://$serverHost:8890?streamid=read:live/$_streamKey';
@@ -834,7 +834,7 @@ class _CameraBroadcasterScreenState extends State<CameraBroadcasterScreen>
   @override
   Widget build(BuildContext context) {
     final gateway = context.watch<GatewayProvider>();
-    final serverHost = gateway.config.host.isEmpty ? '139.190.97.109' : gateway.config.host;
+    final serverHost = gateway.config.cleanHost.isEmpty ? '139.190.97.109' : gateway.config.cleanHost;
 
     return Scaffold(
       appBar: AppBar(

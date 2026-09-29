@@ -24,6 +24,8 @@ class _HomeNavigationScreenState extends State<HomeNavigationScreen> {
     final gateway = context.watch<GatewayProvider>();
     final rec = context.watch<RecorderProvider>();
 
+    // CameraBroadcasterScreen hanya aktif ketika tab index 2 dipilih
+    // isTabActive=false mencegah inisialisasi kamera saat tab belum dibuka
     final screens = [
       const SignalMonitorScreen(),
       const HyperdeckRecorderScreen(),
@@ -31,6 +33,9 @@ class _HomeNavigationScreenState extends State<HomeNavigationScreen> {
       const RoutesScreen(),
       const SettingsProfileScreen(),
     ];
+
+    // Lazy-load: hanya bangun Camera tab ketika pertama kali dibuka
+    // IndexedStack tetap dipakai agar state tidak hilang saat pindah tab
 
     return Scaffold(
       body: IndexedStack(
