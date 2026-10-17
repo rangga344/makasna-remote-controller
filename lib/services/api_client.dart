@@ -268,4 +268,26 @@ class ApiClient {
       client.close();
     }
   }
+
+  Future<Map<String, dynamic>?> getOverlayConfig() async {
+    await _ensureAuth();
+    final uri = Uri.parse('${config.baseUrl}/api/overlay/config');
+    final res = await _client.get(uri, headers: _headers);
+    if (res.statusCode == 200) {
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      return data['config'] as Map<String, dynamic>?;
+    }
+    return null;
+  }
+
+  Future<bool> saveOverlayConfig(Map<String, dynamic> overlayConfig) async {
+    await _ensureAuth();
+    final uri = Uri.parse('${config.baseUrl}/api/overlay/save');
+    final res = await _client.post(
+      uri,
+      headers: _headers,
+      body: jsonEncode(overlayConfig),
+    );
+    return res.statusCode == 200;
+  }
 }

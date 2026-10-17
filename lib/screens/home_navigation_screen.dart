@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../providers/gateway_provider.dart';
-import '../providers/recorder_provider.dart';
 import 'signal_monitor_screen.dart';
-import 'hyperdeck_recorder_screen.dart';
+import 'overlay_studio_screen.dart';
 import 'camera_broadcaster_screen.dart';
 import 'routes_screen.dart';
 import 'settings_profile_screen.dart';
@@ -22,13 +21,12 @@ class _HomeNavigationScreenState extends State<HomeNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     final gateway = context.watch<GatewayProvider>();
-    final rec = context.watch<RecorderProvider>();
 
     // CameraBroadcasterScreen hanya aktif ketika tab index 2 dipilih
     // isTabActive=false mencegah inisialisasi kamera saat tab belum dibuka
     final screens = [
       const SignalMonitorScreen(),
-      const HyperdeckRecorderScreen(),
+      const OverlayStudioScreen(),
       CameraBroadcasterScreen(isTabActive: _currentIndex == 2),
       const RoutesScreen(),
       const SettingsProfileScreen(),
@@ -71,33 +69,10 @@ class _HomeNavigationScreenState extends State<HomeNavigationScreen> {
             ),
             label: 'Signal',
           ),
-          BottomNavigationBarItem(
-            icon: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Icon(
-                  Icons.fiber_manual_record,
-                  color: rec.state.active ? MakasnaTheme.red : null,
-                ),
-                if (rec.state.active)
-                  Positioned(
-                    right: -2,
-                    top: -2,
-                    child: Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: MakasnaTheme.red,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(color: MakasnaTheme.red.withOpacity(0.8), blurRadius: 4),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            label: 'Recorder',
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.layers_outlined),
+            activeIcon: Icon(Icons.layers, color: MakasnaTheme.cyan),
+            label: 'Overlay',
           ),
           const BottomNavigationBarItem(
             icon: Icon(Icons.videocam_outlined),
