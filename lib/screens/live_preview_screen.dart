@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../core/design_system.dart';
 import '../core/theme.dart';
 import '../providers/gateway_provider.dart';
 import '../widgets/broadcast_video_player.dart';
@@ -9,7 +10,7 @@ import '../widgets/vu_meter_bar.dart';
 class LivePreviewScreen extends StatefulWidget {
   final String streamId;
 
-  const LivePreviewScreen({Key? key, required this.streamId}) : super(key: key);
+  const LivePreviewScreen({super.key, required this.streamId});
 
   @override
   State<LivePreviewScreen> createState() => _LivePreviewScreenState();
@@ -27,32 +28,16 @@ class _LivePreviewScreenState extends State<LivePreviewScreen> {
     final srtReadUrl = gateway.config.buildSrtReadUrl(widget.streamId);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: Image.asset('assets/images/logo.png', width: 24, height: 24),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'LIVE MONITOR: ${widget.streamId}',
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
+      appBar: makasnaAppBar(
+        title: 'Live Monitor: ${widget.streamId}',
         actions: [
           IconButton(
             icon: const Icon(Icons.copy, size: 18),
-            tooltip: 'Copy SRT Read URL',
+            tooltip: 'Salin SRT Read URL',
             onPressed: () {
               Clipboard.setData(ClipboardData(text: srtReadUrl));
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('SRT Read URL copied to clipboard!')),
-              );
+              showMakasnaSnackBar(context, 'SRT Read URL disalin ke clipboard.',
+                  tone: MakasnaTone.success);
             },
           ),
         ],
@@ -89,8 +74,8 @@ class _LivePreviewScreenState extends State<LivePreviewScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0C1019),
-                borderRadius: BorderRadius.circular(8),
+                color: MakasnaTheme.panelCode,
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: MakasnaTheme.border),
               ),
               child: Row(
@@ -113,7 +98,8 @@ class _LivePreviewScreenState extends State<LivePreviewScreen> {
                         SizedBox(height: 2),
                         Text(
                           'Playback menggunakan MediaMTX fMP4 stream dengan buffer adaptive auto-recovery untuk mencegah stuttering.',
-                          style: TextStyle(color: MakasnaTheme.textSecondary, fontSize: 11),
+                          style: TextStyle(
+                              color: MakasnaTheme.textSecondary, fontSize: 11),
                         ),
                       ],
                     ),
@@ -128,7 +114,7 @@ class _LivePreviewScreenState extends State<LivePreviewScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: MakasnaTheme.panelElevated,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: MakasnaTheme.border),
               ),
               child: Column(
@@ -144,45 +130,60 @@ class _LivePreviewScreenState extends State<LivePreviewScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text('SRT Caller Pull URL (vMix / Playout Client):', style: TextStyle(color: MakasnaTheme.textDim, fontSize: 11)),
+                  const Text('SRT Caller Pull URL (vMix / Playout Client):',
+                      style:
+                          TextStyle(color: MakasnaTheme.textDim, fontSize: 11)),
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
-                      borderRadius: BorderRadius.circular(4),
+                      color: MakasnaTheme.panelCode,
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: SelectableText(
                       srtReadUrl,
-                      style: const TextStyle(color: MakasnaTheme.blueLight, fontFamily: 'monospace', fontSize: 11.5),
+                      style: const TextStyle(
+                          color: MakasnaTheme.blueLight,
+                          fontFamily: 'monospace',
+                          fontSize: 11.5),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text('HLS Stream URL (Reverse Proxy):', style: TextStyle(color: MakasnaTheme.textDim, fontSize: 11)),
+                  const Text('HLS Stream URL (Reverse Proxy):',
+                      style:
+                          TextStyle(color: MakasnaTheme.textDim, fontSize: 11)),
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
-                      borderRadius: BorderRadius.circular(4),
+                      color: MakasnaTheme.panelCode,
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: SelectableText(
                       hlsUrl,
-                      style: const TextStyle(color: MakasnaTheme.cyan, fontFamily: 'monospace', fontSize: 11.5),
+                      style: const TextStyle(
+                          color: MakasnaTheme.cyan,
+                          fontFamily: 'monospace',
+                          fontSize: 11.5),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text('Direct HLS Stream URL (Port 8888):', style: TextStyle(color: MakasnaTheme.textDim, fontSize: 11)),
+                  const Text('Direct HLS Stream URL (Port 8888):',
+                      style:
+                          TextStyle(color: MakasnaTheme.textDim, fontSize: 11)),
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
-                      borderRadius: BorderRadius.circular(4),
+                      color: MakasnaTheme.panelCode,
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: SelectableText(
                       directHlsUrl,
-                      style: const TextStyle(color: Colors.white70, fontFamily: 'monospace', fontSize: 11.5),
+                      style: const TextStyle(
+                          color: Colors.white70,
+                          fontFamily: 'monospace',
+                          fontSize: 11.5),
                     ),
                   ),
                 ],

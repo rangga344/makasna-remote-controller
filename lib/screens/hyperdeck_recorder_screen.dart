@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/design_system.dart';
 import '../core/theme.dart';
 import '../providers/gateway_provider.dart';
 import '../providers/recorder_provider.dart';
@@ -9,10 +10,11 @@ import '../widgets/vu_meter_bar.dart';
 import '../widgets/broadcast_video_player.dart';
 
 class HyperdeckRecorderScreen extends StatefulWidget {
-  const HyperdeckRecorderScreen({Key? key}) : super(key: key);
+  const HyperdeckRecorderScreen({Key? key});
 
   @override
-  State<HyperdeckRecorderScreen> createState() => _HyperdeckRecorderScreenState();
+  State<HyperdeckRecorderScreen> createState() =>
+      _HyperdeckRecorderScreenState();
 }
 
 class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
@@ -22,7 +24,8 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
   void initState() {
     super.initState();
     final rec = context.read<RecorderProvider>();
-    _bitrateController = TextEditingController(text: rec.customBitrateKbps.toString());
+    _bitrateController =
+        TextEditingController(text: rec.customBitrateKbps.toString());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final gateway = context.read<GatewayProvider>();
       context.read<RecorderProvider>().updateClient(gateway.apiClient);
@@ -35,101 +38,55 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
     super.dispose();
   }
 
-  void _confirmStartRecord() {
+  Future<void> _confirmStartRecord() async {
     final rec = context.read<RecorderProvider>();
     if (rec.selectedFeed == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: MakasnaTheme.amber,
-          content: Text('Silakan pilih FEED SOURCE terlebih dahulu.'),
-        ),
+      showMakasnaSnackBar(
+        context,
+        'Silakan pilih FEED SOURCE terlebih dahulu.',
+        tone: MakasnaTone.warning,
       );
       return;
     }
 
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: MakasnaTheme.panelElevated,
-        title: Row(
-          children: const [
-            Icon(Icons.fiber_manual_record, color: MakasnaTheme.red, size: 20),
-            SizedBox(width: 8),
-            Text('START MASTER RECORDING', style: TextStyle(fontSize: 15)),
-          ],
-        ),
-        content: Text(
+    final confirm = await showMakasnaConfirmDialog(
+      context,
+      title: 'Start master recording',
+      message:
           'Record feed [${rec.selectedFeed}] in ${rec.format.toUpperCase()} format (${rec.bitrateMode == 'passthrough' ? 'Original Passthrough' : '${rec.customBitrateKbps} kbps'})?\n\n'
           'Recording runs independently without interrupting live broadcast.',
-          style: const TextStyle(color: MakasnaTheme.textSecondary, fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            child: const Text('Cancel', style: TextStyle(color: MakasnaTheme.textDim)),
-            onPressed: () => Navigator.pop(ctx),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: MakasnaTheme.red,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('● START RECORDING'),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              final ok = await rec.startRecord();
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    backgroundColor: ok ? MakasnaTheme.red : MakasnaTheme.amber,
-                    content: Text(ok ? 'Recording started!' : 'Failed to start recording'),
-                  ),
-                );
-              }
-            },
-          ),
-        ],
-      ),
+      confirmLabel: 'Start recording',
     );
+    if (confirm != true) return;
+    final ok = await rec.startRecord();
+    if (mounted) {
+      showMakasnaSnackBar(
+        context,
+        ok ? 'Recording started!' : 'Failed to start recording.',
+        tone: ok ? MakasnaTone.danger : MakasnaTone.warning,
+      );
+    }
   }
 
-  void _confirmStopRecord() {
+  Future<void> _confirmStopRecord() async {
     final rec = context.read<RecorderProvider>();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: MakasnaTheme.panelElevated,
-        title: const Text('STOP MASTER RECORDING?'),
-        content: const Text(
+    final confirm = await showMakasnaConfirmDialog(
+      context,
+      title: 'Stop master recording?',
+      message:
           'SIGINT signal will be sent to FFmpeg to cleanly finalize MP4/MOV container headers.',
-          style: TextStyle(color: MakasnaTheme.textSecondary, fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            child: const Text('Cancel', style: TextStyle(color: MakasnaTheme.textDim)),
-            onPressed: () => Navigator.pop(ctx),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF334155),
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('■ STOP RECORDING'),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              final ok = await rec.stopRecord();
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    backgroundColor: ok ? MakasnaTheme.green : MakasnaTheme.amber,
-                    content: Text(ok ? 'Recording stopped cleanly!' : 'Failed to stop recording'),
-                  ),
-                );
-              }
-            },
-          ),
-        ],
-      ),
+      confirmLabel: 'Stop recording',
+      tone: MakasnaTone.neutral,
     );
+    if (confirm != true) return;
+    final ok = await rec.stopRecord();
+    if (mounted) {
+      showMakasnaSnackBar(
+        context,
+        ok ? 'Recording stopped cleanly!' : 'Failed to stop recording.',
+        tone: ok ? MakasnaTone.success : MakasnaTone.warning,
+      );
+    }
   }
 
   @override
@@ -157,17 +114,8 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: Image.asset('assets/images/logo.png', width: 24, height: 24),
-            ),
-            const SizedBox(width: 8),
-            const Text('MASTER RECORDER'),
-          ],
-        ),
+      appBar: makasnaAppBar(
+        title: 'Master Recorder',
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -213,7 +161,7 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: MakasnaTheme.panel,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: MakasnaTheme.border),
               ),
               child: Column(
@@ -237,17 +185,20 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
                     style: const TextStyle(color: Colors.white, fontSize: 13),
                     decoration: const InputDecoration(
                       labelText: 'SELECT CAMERA / INBOUND FEED SOURCE',
-                      prefixIcon: Icon(Icons.input, color: MakasnaTheme.cyan, size: 18),
+                      prefixIcon:
+                          Icon(Icons.input, color: MakasnaTheme.cyan, size: 18),
                     ),
                     items: feedOptions.isEmpty
                         ? [
                             const DropdownMenuItem(
                               value: null,
-                              child: Text('No active feeds available on server'),
+                              child:
+                                  Text('No active feeds available on server'),
                             )
                           ]
                         : feedOptions,
-                    onChanged: rec.state.active ? null : (val) => rec.setFeed(val),
+                    onChanged:
+                        rec.state.active ? null : (val) => rec.setFeed(val),
                   ),
                   const SizedBox(height: 12),
 
@@ -257,12 +208,18 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
                       Expanded(
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            backgroundColor: rec.format == 'mp4' ? MakasnaTheme.cyanDim : null,
+                            backgroundColor: rec.format == 'mp4'
+                                ? MakasnaTheme.cyanDim
+                                : null,
                             side: BorderSide(
-                              color: rec.format == 'mp4' ? MakasnaTheme.cyan : MakasnaTheme.border,
+                              color: rec.format == 'mp4'
+                                  ? MakasnaTheme.cyan
+                                  : MakasnaTheme.border,
                             ),
                           ),
-                          onPressed: rec.state.active ? null : () => rec.setFormat('mp4'),
+                          onPressed: rec.state.active
+                              ? null
+                              : () => rec.setFormat('mp4'),
                           child: const Text('MP4 Universal'),
                         ),
                       ),
@@ -270,12 +227,18 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
                       Expanded(
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            backgroundColor: rec.format == 'mov' ? MakasnaTheme.cyanDim : null,
+                            backgroundColor: rec.format == 'mov'
+                                ? MakasnaTheme.cyanDim
+                                : null,
                             side: BorderSide(
-                              color: rec.format == 'mov' ? MakasnaTheme.cyan : MakasnaTheme.border,
+                              color: rec.format == 'mov'
+                                  ? MakasnaTheme.cyan
+                                  : MakasnaTheme.border,
                             ),
                           ),
-                          onPressed: rec.state.active ? null : () => rec.setFormat('mov'),
+                          onPressed: rec.state.active
+                              ? null
+                              : () => rec.setFormat('mov'),
                           child: const Text('QuickTime MOV'),
                         ),
                       ),
@@ -289,12 +252,18 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
                       Expanded(
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            backgroundColor: rec.bitrateMode == 'passthrough' ? MakasnaTheme.cyanDim : null,
+                            backgroundColor: rec.bitrateMode == 'passthrough'
+                                ? MakasnaTheme.cyanDim
+                                : null,
                             side: BorderSide(
-                              color: rec.bitrateMode == 'passthrough' ? MakasnaTheme.cyan : MakasnaTheme.border,
+                              color: rec.bitrateMode == 'passthrough'
+                                  ? MakasnaTheme.cyan
+                                  : MakasnaTheme.border,
                             ),
                           ),
-                          onPressed: rec.state.active ? null : () => rec.setBitrateMode('passthrough'),
+                          onPressed: rec.state.active
+                              ? null
+                              : () => rec.setBitrateMode('passthrough'),
                           child: const Text('Original Stream'),
                         ),
                       ),
@@ -302,16 +271,23 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
                       Expanded(
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            backgroundColor: rec.bitrateMode != 'passthrough' ? MakasnaTheme.cyanDim : null,
+                            backgroundColor: rec.bitrateMode != 'passthrough'
+                                ? MakasnaTheme.cyanDim
+                                : null,
                             side: BorderSide(
-                              color: rec.bitrateMode != 'passthrough' ? MakasnaTheme.cyan : MakasnaTheme.border,
+                              color: rec.bitrateMode != 'passthrough'
+                                  ? MakasnaTheme.cyan
+                                  : MakasnaTheme.border,
                             ),
                           ),
                           onPressed: rec.state.active
                               ? null
                               : () {
                                   if (rec.bitrateMode == 'passthrough') {
-                                    rec.setBitrateMode('6000', customKbps: int.tryParse(_bitrateController.text) ?? 6000);
+                                    rec.setBitrateMode('6000',
+                                        customKbps: int.tryParse(
+                                                _bitrateController.text) ??
+                                            6000);
                                   }
                                 },
                           child: const Text('Custom Bitrate'),
@@ -327,28 +303,38 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: MakasnaTheme.panelElevated,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: MakasnaTheme.cyan.withOpacity(0.3)),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                            color: MakasnaTheme.cyan.withOpacity(0.3)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
                             'TARGET RECORDING BITRATE (KBPS)',
-                            style: TextStyle(color: MakasnaTheme.cyan, fontSize: 10, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                                color: MakasnaTheme.cyan,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 6),
                           Wrap(
                             spacing: 6,
                             runSpacing: 6,
-                            children: [2500, 4500, 6000, 8000, 12000, 16000].map((kbps) {
-                              final isSelected = rec.customBitrateKbps == kbps && rec.bitrateMode != 'custom';
+                            children: [2500, 4500, 6000, 8000, 12000, 16000]
+                                .map((kbps) {
+                              final isSelected =
+                                  rec.customBitrateKbps == kbps &&
+                                      rec.bitrateMode != 'custom';
                               return ChoiceChip(
-                                label: Text('${(kbps / 1000).toStringAsFixed(1)} Mbps'),
+                                label: Text(
+                                    '${(kbps / 1000).toStringAsFixed(1)} Mbps'),
                                 selected: isSelected,
                                 selectedColor: MakasnaTheme.cyan,
                                 labelStyle: TextStyle(
-                                  color: isSelected ? Colors.black : Colors.white70,
+                                  color: isSelected
+                                      ? Colors.black
+                                      : Colors.white70,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -356,8 +342,10 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
                                     ? null
                                     : (sel) {
                                         if (sel) {
-                                          _bitrateController.text = kbps.toString();
-                                          rec.setBitrateMode(kbps.toString(), customKbps: kbps);
+                                          _bitrateController.text =
+                                              kbps.toString();
+                                          rec.setBitrateMode(kbps.toString(),
+                                              customKbps: kbps);
                                         }
                                       },
                               );
@@ -371,10 +359,14 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
                                   controller: _bitrateController,
                                   enabled: !rec.state.active,
                                   keyboardType: TextInputType.number,
-                                  style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 13),
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontFamily: 'monospace',
+                                      fontSize: 13),
                                   decoration: const InputDecoration(
                                     labelText: 'Custom Bitrate (kbps)',
-                                    prefixIcon: Icon(Icons.speed, color: MakasnaTheme.cyan, size: 16),
+                                    prefixIcon: Icon(Icons.speed,
+                                        color: MakasnaTheme.cyan, size: 16),
                                     suffixText: 'kbps',
                                     isDense: true,
                                   ),
@@ -400,14 +392,22 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
                       style: const TextStyle(color: Colors.white, fontSize: 13),
                       decoration: const InputDecoration(
                         labelText: 'TARGET OUTPUT RESOLUTION',
-                        prefixIcon: Icon(Icons.aspect_ratio, color: MakasnaTheme.cyan, size: 18),
+                        prefixIcon: Icon(Icons.aspect_ratio,
+                            color: MakasnaTheme.cyan, size: 18),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'original', child: Text('Original Source (Passthrough Res)')),
-                        DropdownMenuItem(value: '1080p', child: Text('1080p Full HD (1920x1080)')),
-                        DropdownMenuItem(value: '720p', child: Text('720p HD (1280x720)')),
+                        DropdownMenuItem(
+                            value: 'original',
+                            child: Text('Original Source (Passthrough Res)')),
+                        DropdownMenuItem(
+                            value: '1080p',
+                            child: Text('1080p Full HD (1920x1080)')),
+                        DropdownMenuItem(
+                            value: '720p', child: Text('720p HD (1280x720)')),
                       ],
-                      onChanged: rec.state.active ? null : (val) => rec.setResolutionMode(val ?? 'original'),
+                      onChanged: rec.state.active
+                          ? null
+                          : (val) => rec.setResolutionMode(val ?? 'original'),
                     ),
                   ],
                   const SizedBox(height: 12),
@@ -419,15 +419,22 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
                     style: const TextStyle(color: Colors.white, fontSize: 13),
                     decoration: const InputDecoration(
                       labelText: 'FILE SEGMENT DURATION',
-                      prefixIcon: Icon(Icons.timer_outlined, color: MakasnaTheme.amber, size: 18),
+                      prefixIcon: Icon(Icons.timer_outlined,
+                          color: MakasnaTheme.amber, size: 18),
                     ),
                     items: const [
-                      DropdownMenuItem(value: 900, child: Text('15 Minutes per Segment')),
-                      DropdownMenuItem(value: 1800, child: Text('30 Minutes per Segment')),
-                      DropdownMenuItem(value: 3600, child: Text('1 Hour per Segment')),
-                      DropdownMenuItem(value: 0, child: Text('Single File (Non-Segmented)')),
+                      DropdownMenuItem(
+                          value: 900, child: Text('15 Minutes per Segment')),
+                      DropdownMenuItem(
+                          value: 1800, child: Text('30 Minutes per Segment')),
+                      DropdownMenuItem(
+                          value: 3600, child: Text('1 Hour per Segment')),
+                      DropdownMenuItem(
+                          value: 0, child: Text('Single File (Non-Segmented)')),
                     ],
-                    onChanged: rec.state.active ? null : (val) => rec.setSegmentDuration(val ?? 900),
+                    onChanged: rec.state.active
+                        ? null
+                        : (val) => rec.setSegmentDuration(val ?? 900),
                   ),
                 ],
               ),
@@ -442,16 +449,22 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
                     height: 54,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: rec.state.active ? const Color(0xFF3F1D1D) : MakasnaTheme.red,
+                        backgroundColor: rec.state.active
+                            ? const Color(0xFF3F1D1D)
+                            : MakasnaTheme.red,
                         foregroundColor: Colors.white,
                         elevation: rec.state.active ? 0 : 4,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
                       ),
                       onPressed: rec.state.active ? null : _confirmStartRecord,
                       icon: const Icon(Icons.fiber_manual_record, size: 20),
                       label: const Text(
                         'RECORD',
-                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, letterSpacing: 1.5),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 15,
+                            letterSpacing: 1.5),
                       ),
                     ),
                   ),
@@ -462,18 +475,28 @@ class _HyperdeckRecorderScreenState extends State<HyperdeckRecorderScreen> {
                     height: 54,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: rec.state.active ? const Color(0xFF1E293B) : const Color(0xFF0F172A),
-                        foregroundColor: rec.state.active ? Colors.white : MakasnaTheme.textDim,
+                        backgroundColor: rec.state.active
+                            ? const Color(0xFF1E293B)
+                            : const Color(0xFF0F172A),
+                        foregroundColor: rec.state.active
+                            ? Colors.white
+                            : MakasnaTheme.textDim,
                         side: BorderSide(
-                          color: rec.state.active ? MakasnaTheme.cyan : MakasnaTheme.border,
+                          color: rec.state.active
+                              ? MakasnaTheme.cyan
+                              : MakasnaTheme.border,
                         ),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
                       ),
                       onPressed: rec.state.active ? _confirmStopRecord : null,
                       icon: const Icon(Icons.stop, size: 22),
                       label: const Text(
                         'STOP',
-                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, letterSpacing: 1.5),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 15,
+                            letterSpacing: 1.5),
                       ),
                     ),
                   ),

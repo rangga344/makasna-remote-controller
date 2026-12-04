@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/design_system.dart';
 import '../core/theme.dart';
 import '../providers/gateway_provider.dart';
 
 class OverlayStudioScreen extends StatefulWidget {
-  const OverlayStudioScreen({Key? key}) : super(key: key);
+  const OverlayStudioScreen({Key? key});
 
   @override
   State<OverlayStudioScreen> createState() => _OverlayStudioScreenState();
@@ -101,16 +102,12 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
     if (!mounted) return;
     setState(() => _isSaving = false);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? 'Overlay configuration saved! Output egress updated.'
-              : 'Failed to save overlay configuration to server.',
-        ),
-        backgroundColor: ok ? MakasnaTheme.green : MakasnaTheme.red,
-        duration: const Duration(seconds: 3),
-      ),
+    showMakasnaSnackBar(
+      context,
+      ok
+          ? 'Konfigurasi overlay tersimpan! Output egress diperbarui.'
+          : 'Gagal menyimpan konfigurasi overlay ke server.',
+      tone: ok ? MakasnaTone.success : MakasnaTone.danger,
     );
   }
 
@@ -130,8 +127,8 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: MakasnaTheme.background,
-      appBar: AppBar(
-        title: const Text('OVERLAY STUDIO'),
+      appBar: makasnaAppBar(
+        title: 'Overlay Studio',
         actions: [
           IconButton(
             icon: Icon(
@@ -149,7 +146,7 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingState(message: 'Memuat konfigurasi overlay…')
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -174,33 +171,12 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
                 const SizedBox(height: 20),
 
                 // Save Action Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: MakasnaTheme.cyan,
-                      foregroundColor: Colors.black,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    onPressed: _isSaving ? null : _saveConfig,
-                    icon: _isSaving
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.black,
-                            ),
-                          )
-                        : const Icon(Icons.save, size: 20),
-                    label: Text(
-                      _isSaving ? 'SAVING TO GATEWAY...' : 'SAVE OVERLAY CONFIGURATION',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                    ),
-                  ),
+                MakasnaButton.primary(
+                  label: 'Save overlay configuration',
+                  icon: Icons.save,
+                  isLoading: _isSaving,
+                  loadingLabel: 'Menyimpan ke gateway…',
+                  onPressed: _saveConfig,
                 ),
                 const SizedBox(height: 24),
               ],
@@ -252,7 +228,8 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: MakasnaTheme.cyan.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(4),
@@ -289,7 +266,9 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
                           opacity: 0.25,
                           child: Row(
                             children: [
-                              Expanded(child: Container(color: Colors.grey)),
+                              Expanded(
+                                  child:
+                                      Container(color: MakasnaTheme.textDim)),
                               Expanded(child: Container(color: Colors.yellow)),
                               Expanded(child: Container(color: Colors.cyan)),
                               Expanded(child: Container(color: Colors.green)),
@@ -342,8 +321,10 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
                           child: GestureDetector(
                             onPanUpdate: (details) {
                               setState(() {
-                                final newX = _ov1X + (details.delta.dx / w) * 100;
-                                final newY = _ov1Y + (details.delta.dy / h) * 100;
+                                final newX =
+                                    _ov1X + (details.delta.dx / w) * 100;
+                                final newY =
+                                    _ov1Y + (details.delta.dy / h) * 100;
                                 _ov1X = newX.clamp(0.0, 95.0 - _ov1Scale);
                                 _ov1Y = newY.clamp(0.0, 90.0);
                               });
@@ -354,7 +335,8 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
                                 padding: const EdgeInsets.all(4),
                                 decoration: BoxDecoration(
                                   color: MakasnaTheme.cyan.withOpacity(0.12),
-                                  border: Border.all(color: MakasnaTheme.cyan, width: 1.5),
+                                  border: Border.all(
+                                      color: MakasnaTheme.cyan, width: 1.5),
                                   borderRadius: BorderRadius.circular(4),
                                   boxShadow: [
                                     BoxShadow(
@@ -367,7 +349,8 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4, vertical: 1),
                                       color: Colors.black87,
                                       child: Text(
                                         'L1: LOGO (${_ov1X.round()}%, ${_ov1Y.round()}%)',
@@ -399,8 +382,10 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
                           child: GestureDetector(
                             onPanUpdate: (details) {
                               setState(() {
-                                final newX = _ov2X + (details.delta.dx / w) * 100;
-                                final newY = _ov2Y + (details.delta.dy / h) * 100;
+                                final newX =
+                                    _ov2X + (details.delta.dx / w) * 100;
+                                final newY =
+                                    _ov2Y + (details.delta.dy / h) * 100;
                                 _ov2X = newX.clamp(0.0, 95.0 - _ov2Scale);
                                 _ov2Y = newY.clamp(0.0, 92.0);
                               });
@@ -408,14 +393,17 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
                             child: Opacity(
                               opacity: _ov2Opacity,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: MakasnaTheme.amber.withOpacity(0.15),
-                                  border: Border.all(color: MakasnaTheme.amber, width: 1.5),
+                                  border: Border.all(
+                                      color: MakasnaTheme.amber, width: 1.5),
                                   borderRadius: BorderRadius.circular(4),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: MakasnaTheme.amber.withOpacity(0.3),
+                                      color:
+                                          MakasnaTheme.amber.withOpacity(0.3),
                                       blurRadius: 8,
                                     ),
                                   ],
@@ -425,7 +413,8 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4, vertical: 1),
                                       color: Colors.black87,
                                       child: Text(
                                         'L2: BUG (${_ov2X.round()}%, ${_ov2Y.round()}%)',
@@ -438,7 +427,8 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
                                     ),
                                     const SizedBox(height: 2),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4, vertical: 2),
                                       decoration: BoxDecoration(
                                         color: MakasnaTheme.red,
                                         borderRadius: BorderRadius.circular(3),
@@ -478,18 +468,21 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
                     const SizedBox(width: 6),
                     Text(
                       'L1 (LOGO): X: ${_ov1X.toStringAsFixed(1)}% | Y: ${_ov1Y.toStringAsFixed(1)}% | Scale: ${_ov1Scale.toStringAsFixed(1)}%',
-                      style: const TextStyle(fontSize: 10.5, color: Colors.white70),
+                      style: const TextStyle(
+                          fontSize: 10.5, color: Colors.white70),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(Icons.circle, size: 8, color: MakasnaTheme.amber),
+                    const Icon(Icons.circle,
+                        size: 8, color: MakasnaTheme.amber),
                     const SizedBox(width: 6),
                     Text(
                       'L2 (BUG): X: ${_ov2X.toStringAsFixed(1)}% | Y: ${_ov2Y.toStringAsFixed(1)}% | Scale: ${_ov2Scale.toStringAsFixed(1)}%',
-                      style: const TextStyle(fontSize: 10.5, color: Colors.white70),
+                      style: const TextStyle(
+                          fontSize: 10.5, color: Colors.white70),
                     ),
                   ],
                 ),
@@ -506,7 +499,7 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
       color: MakasnaTheme.panel,
       shape: RoundedRectangleBorder(
         side: const BorderSide(color: MakasnaTheme.border),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: SwitchListTile(
         activeColor: MakasnaTheme.cyan,
@@ -516,7 +509,7 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
         ),
         subtitle: const Text(
           'Renders graphic overlays directly into video frames with libx264 broadcast encoding',
-          style: TextStyle(fontSize: 11, color: Colors.grey),
+          style: TextStyle(fontSize: 11, color: MakasnaTheme.textDim),
         ),
         value: _masterEnabled,
         onChanged: (val) => setState(() => _masterEnabled = val),
@@ -529,7 +522,7 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
       color: MakasnaTheme.panel,
       shape: RoundedRectangleBorder(
         side: const BorderSide(color: MakasnaTheme.border),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -539,47 +532,52 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-              Row(
-                children: const [
-                  Icon(Icons.circle, size: 10, color: MakasnaTheme.cyan),
-                  SizedBox(width: 8),
-                  Text(
-                    'LAYER 1 : STATION ID (LOGO)',
-                    style: TextStyle(
-                      color: MakasnaTheme.cyan,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12.5,
-                      letterSpacing: 0.5,
+                Row(
+                  children: const [
+                    Icon(Icons.circle, size: 10, color: MakasnaTheme.cyan),
+                    SizedBox(width: 8),
+                    Text(
+                      'LAYER 1 : STATION ID (LOGO)',
+                      style: TextStyle(
+                        color: MakasnaTheme.cyan,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12.5,
+                        letterSpacing: 0.5,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              Switch(
-                activeColor: MakasnaTheme.cyan,
-                value: _ov1Enabled,
-                onChanged: (val) => setState(() => _ov1Enabled = val),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Text('Quick Presets:', style: TextStyle(fontSize: 10.5, color: Colors.grey)),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              _presetChip('Top-Right', () => _applyPreset(1, 88.0, 6.0)),
-              _presetChip('Top-Left', () => _applyPreset(1, 6.0, 6.0)),
-              _presetChip('Bottom-Right', () => _applyPreset(1, 88.0, 86.0)),
-              _presetChip('Bottom-Left', () => _applyPreset(1, 6.0, 86.0)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _sliderRow('Horizontal (X-Pos)', _ov1X, 0.0, 95.0, (val) => setState(() => _ov1X = val)),
-          _sliderRow('Vertical (Y-Pos)', _ov1Y, 0.0, 95.0, (val) => setState(() => _ov1Y = val)),
-          _sliderRow('Scale / Width', _ov1Scale, 5.0, 40.0, (val) => setState(() => _ov1Scale = val)),
-          _sliderRow('Opacity', _ov1Opacity * 100, 20.0, 100.0, (val) => setState(() => _ov1Opacity = val / 100)),
-        ],
+                  ],
+                ),
+                Switch(
+                  activeColor: MakasnaTheme.cyan,
+                  value: _ov1Enabled,
+                  onChanged: (val) => setState(() => _ov1Enabled = val),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Text('Quick Presets:',
+                style: TextStyle(fontSize: 10.5, color: MakasnaTheme.textDim)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                _presetChip('Top-Right', () => _applyPreset(1, 88.0, 6.0)),
+                _presetChip('Top-Left', () => _applyPreset(1, 6.0, 6.0)),
+                _presetChip('Bottom-Right', () => _applyPreset(1, 88.0, 86.0)),
+                _presetChip('Bottom-Left', () => _applyPreset(1, 6.0, 86.0)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _sliderRow('Horizontal (X-Pos)', _ov1X, 0.0, 95.0,
+                (val) => setState(() => _ov1X = val)),
+            _sliderRow('Vertical (Y-Pos)', _ov1Y, 0.0, 95.0,
+                (val) => setState(() => _ov1Y = val)),
+            _sliderRow('Scale / Width', _ov1Scale, 5.0, 40.0,
+                (val) => setState(() => _ov1Scale = val)),
+            _sliderRow('Opacity', _ov1Opacity * 100, 20.0, 100.0,
+                (val) => setState(() => _ov1Opacity = val / 100)),
+          ],
         ),
       ),
     );
@@ -590,7 +588,7 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
       color: MakasnaTheme.panel,
       shape: RoundedRectangleBorder(
         side: const BorderSide(color: MakasnaTheme.border),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -600,47 +598,52 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-              Row(
-                children: const [
-                  Icon(Icons.circle, size: 10, color: MakasnaTheme.amber),
-                  SizedBox(width: 8),
-                  Text(
-                    'LAYER 2 : LOWER-THIRD / BUG',
-                    style: TextStyle(
-                      color: MakasnaTheme.amber,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12.5,
-                      letterSpacing: 0.5,
+                Row(
+                  children: const [
+                    Icon(Icons.circle, size: 10, color: MakasnaTheme.amber),
+                    SizedBox(width: 8),
+                    Text(
+                      'LAYER 2 : LOWER-THIRD / BUG',
+                      style: TextStyle(
+                        color: MakasnaTheme.amber,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12.5,
+                        letterSpacing: 0.5,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              Switch(
-                activeColor: MakasnaTheme.amber,
-                value: _ov2Enabled,
-                onChanged: (val) => setState(() => _ov2Enabled = val),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Text('Quick Presets:', style: TextStyle(fontSize: 10.5, color: Colors.grey)),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              _presetChip('Bottom-Left', () => _applyPreset(2, 6.0, 86.0)),
-              _presetChip('Bottom-Center', () => _applyPreset(2, 38.0, 88.0)),
-              _presetChip('Top-Left', () => _applyPreset(2, 6.0, 6.0)),
-              _presetChip('Bottom-Right', () => _applyPreset(2, 76.0, 86.0)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _sliderRow('Horizontal (X-Pos)', _ov2X, 0.0, 95.0, (val) => setState(() => _ov2X = val)),
-          _sliderRow('Vertical (Y-Pos)', _ov2Y, 0.0, 95.0, (val) => setState(() => _ov2Y = val)),
-          _sliderRow('Scale / Width', _ov2Scale, 5.0, 50.0, (val) => setState(() => _ov2Scale = val)),
-          _sliderRow('Opacity', _ov2Opacity * 100, 20.0, 100.0, (val) => setState(() => _ov2Opacity = val / 100)),
-        ],
+                  ],
+                ),
+                Switch(
+                  activeColor: MakasnaTheme.amber,
+                  value: _ov2Enabled,
+                  onChanged: (val) => setState(() => _ov2Enabled = val),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Text('Quick Presets:',
+                style: TextStyle(fontSize: 10.5, color: MakasnaTheme.textDim)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                _presetChip('Bottom-Left', () => _applyPreset(2, 6.0, 86.0)),
+                _presetChip('Bottom-Center', () => _applyPreset(2, 38.0, 88.0)),
+                _presetChip('Top-Left', () => _applyPreset(2, 6.0, 6.0)),
+                _presetChip('Bottom-Right', () => _applyPreset(2, 76.0, 86.0)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _sliderRow('Horizontal (X-Pos)', _ov2X, 0.0, 95.0,
+                (val) => setState(() => _ov2X = val)),
+            _sliderRow('Vertical (Y-Pos)', _ov2Y, 0.0, 95.0,
+                (val) => setState(() => _ov2Y = val)),
+            _sliderRow('Scale / Width', _ov2Scale, 5.0, 50.0,
+                (val) => setState(() => _ov2Scale = val)),
+            _sliderRow('Opacity', _ov2Opacity * 100, 20.0, 100.0,
+                (val) => setState(() => _ov2Opacity = val / 100)),
+          ],
         ),
       ),
     );
@@ -651,25 +654,31 @@ class _OverlayStudioScreenState extends State<OverlayStudioScreen> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(0.06),
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: MakasnaTheme.border),
         ),
-        child: Text(label, style: const TextStyle(fontSize: 11, color: Colors.white)),
+        child: Text(label,
+            style: const TextStyle(fontSize: 11, color: Colors.white)),
       ),
     );
   }
 
-  Widget _sliderRow(String label, double val, double min, double max, ValueChanged<double> onChanged) {
+  Widget _sliderRow(String label, double val, double min, double max,
+      ValueChanged<double> onChanged) {
     return Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-            Text('${val.toStringAsFixed(1)}%', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+            Text(label,
+                style:
+                    const TextStyle(fontSize: 11, color: MakasnaTheme.textDim)),
+            Text('${val.toStringAsFixed(1)}%',
+                style:
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
           ],
         ),
         Slider(

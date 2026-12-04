@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../core/design_system.dart';
 import '../core/theme.dart';
 import '../models/srt_connection.dart';
 import '../providers/gateway_provider.dart';
@@ -11,13 +12,14 @@ import 'welcome_server_screen.dart';
 import 'camera_broadcaster_screen.dart';
 
 class SignalMonitorScreen extends StatefulWidget {
-  const SignalMonitorScreen({Key? key}) : super(key: key);
+  const SignalMonitorScreen({Key? key});
 
   @override
   State<SignalMonitorScreen> createState() => _SignalMonitorScreenState();
 }
 
-class _SignalMonitorScreenState extends State<SignalMonitorScreen> with SingleTickerProviderStateMixin {
+class _SignalMonitorScreenState extends State<SignalMonitorScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -34,29 +36,19 @@ class _SignalMonitorScreenState extends State<SignalMonitorScreen> with SingleTi
 
   void _copyToClipboard(String text, String label) {
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: MakasnaTheme.panelElevated,
-        content: Text('$label copied to clipboard!'),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    showMakasnaSnackBar(context, '$label disalin ke clipboard.',
+        tone: MakasnaTone.success, duration: const Duration(seconds: 2));
   }
 
-  Widget _buildStatusDot(String health) {
-    Color c = MakasnaTheme.green;
-    if (health == 'Degraded') c = MakasnaTheme.amber;
-    if (health == 'Critical') c = MakasnaTheme.red;
-
-    return Container(
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(
-        color: c,
-        shape: BoxShape.circle,
-        boxShadow: [BoxShadow(color: c.withOpacity(0.6), blurRadius: 4)],
-      ),
-    );
+  MakasnaTone _healthTone(String health) {
+    switch (health) {
+      case 'Healthy':
+        return MakasnaTone.success;
+      case 'Degraded':
+        return MakasnaTone.warning;
+      default:
+        return MakasnaTone.danger;
+    }
   }
 
   Widget _buildConnectionCard(SrtConnection conn, bool isPublisher) {
@@ -65,195 +57,125 @@ class _SignalMonitorScreenState extends State<SignalMonitorScreen> with SingleTi
         ? gateway.config.buildSrtPublishUrl(conn.streamId)
         : gateway.config.buildSrtReadUrl(conn.streamId);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    return MakasnaCard(
+      padding: const EdgeInsets.all(MakasnaSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: MakasnaSpacing.sm, vertical: 4),
                   decoration: BoxDecoration(
-                    color: isPublisher ? MakasnaTheme.cyanDim : const Color(0x263B82F6),
-                    borderRadius: BorderRadius.circular(4),
+                    color: isPublisher
+                        ? MakasnaTheme.cyanDim
+                        : MakasnaTheme.blueDim,
+                    borderRadius: BorderRadius.circular(MakasnaRadius.sm),
                     border: Border.all(
-                      color: isPublisher ? MakasnaTheme.cyan.withOpacity(0.4) : const Color(0x403B82F6),
+                      color: (isPublisher
+                              ? MakasnaTheme.cyan
+                              : MakasnaTheme.blueLight)
+                          .withOpacity(0.4),
                     ),
                   ),
                   child: Text(
                     '${isPublisher ? 'publish' : 'read'}:${conn.streamId}',
-                    style: TextStyle(
-                      color: isPublisher ? MakasnaTheme.cyan : MakasnaTheme.blueLight,
-                      fontFamily: 'monospace',
-                      fontWeight: FontWeight.w800,
+                    style: MakasnaText.mono.copyWith(
                       fontSize: 12,
+                      color: isPublisher
+                          ? MakasnaTheme.cyan
+                          : MakasnaTheme.blueLight,
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Row(
-                  children: [
-                    _buildStatusDot(conn.health),
-                    const SizedBox(width: 6),
-                    Text(
-                      conn.health.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: conn.health == 'Healthy'
-                            ? MakasnaTheme.green
-                            : conn.health == 'Degraded'
-                                ? MakasnaTheme.amber
-                                : MakasnaTheme.red,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                const Icon(Icons.language, size: 14, color: MakasnaTheme.textDim),
-                const SizedBox(width: 6),
-                Text(
+              ),
+              const SizedBox(width: MakasnaSpacing.sm),
+              StatusChip(label: conn.health, tone: _healthTone(conn.health)),
+            ],
+          ),
+          const SizedBox(height: MakasnaSpacing.md),
+          Row(
+            children: [
+              const Icon(Icons.language, size: 14, color: MakasnaTheme.textDim),
+              const SizedBox(width: MakasnaSpacing.sm),
+              Expanded(
+                child: Text(
                   conn.remoteAddr,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    color: Colors.white,
-                  ),
+                  style: MakasnaText.mono,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const Spacer(),
-                Text(
-                  conn.formattedDuration,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                    color: MakasnaTheme.textDim,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            const Divider(color: MakasnaTheme.border, height: 1),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('THROUGHPUT', style: TextStyle(color: MakasnaTheme.textDim, fontSize: 9.5)),
-                    const SizedBox(height: 2),
-                    Text(
-                      isPublisher ? '↓ ${conn.mbpsRx} Mbps' : '↑ ${conn.mbpsTx} Mbps',
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('LOSS %', style: TextStyle(color: MakasnaTheme.textDim, fontSize: 9.5)),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${conn.lossPct}% (${conn.droppedPackets} drops)',
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                        color: conn.lossPct > 1 ? MakasnaTheme.red : MakasnaTheme.green,
-                      ),
-                    ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('RTT LATENCY', style: TextStyle(color: MakasnaTheme.textDim, fontSize: 9.5)),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${conn.rttMs} ms',
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (isPublisher) ...[
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: MakasnaTheme.amber,
-                      side: const BorderSide(color: MakasnaTheme.amber),
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => RouteEditorScreen(prefillInboundStream: conn.streamId),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.alt_route, size: 14),
-                    label: const Text('+ Create Route', style: TextStyle(fontSize: 11)),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: MakasnaTheme.cyan,
-                    side: const BorderSide(color: MakasnaTheme.cyan),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  onPressed: () => _copyToClipboard(srtUrl, 'SRT URL'),
-                  icon: const Icon(Icons.copy, size: 14),
-                  label: const Text('Copy URL', style: TextStyle(fontSize: 11)),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: MakasnaTheme.blue,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    visualDensity: VisualDensity.compact,
-                  ),
+              ),
+              Text(conn.formattedDuration, style: MakasnaText.monoSmall),
+            ],
+          ),
+          const Divider(height: MakasnaSpacing.xl),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _StatCell(
+                label: 'Throughput',
+                value: isPublisher
+                    ? '↓ ${conn.mbpsRx} Mbps'
+                    : '↑ ${conn.mbpsTx} Mbps',
+              ),
+              _StatCell(
+                label: 'Loss',
+                value: '${conn.lossPct}% (${conn.droppedPackets} drops)',
+                valueColor:
+                    conn.lossPct > 1 ? MakasnaTheme.red : MakasnaTheme.green,
+              ),
+              _StatCell(label: 'RTT Latency', value: '${conn.rttMs} ms'),
+            ],
+          ),
+          const SizedBox(height: MakasnaSpacing.md),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if (isPublisher) ...[
+                MakasnaCardAction(
+                  label: 'Buat Route',
+                  icon: Icons.alt_route,
+                  color: MakasnaTheme.amber,
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => LivePreviewScreen(streamId: conn.streamId),
+                        builder: (_) => RouteEditorScreen(
+                            prefillInboundStream: conn.streamId),
                       ),
                     );
                   },
-                  icon: const Icon(Icons.play_arrow, size: 14),
-                  label: const Text('Preview', style: TextStyle(fontSize: 11)),
                 ),
+                const SizedBox(width: MakasnaSpacing.sm),
               ],
-            ),
-          ],
-        ),
+              MakasnaCardAction(
+                label: 'Salin URL',
+                icon: Icons.copy,
+                color: MakasnaTheme.cyan,
+                onPressed: () => _copyToClipboard(srtUrl, 'SRT URL'),
+              ),
+              const SizedBox(width: MakasnaSpacing.sm),
+              MakasnaCardAction(
+                label: 'Preview',
+                icon: Icons.play_arrow,
+                color: Colors.white,
+                filled: true,
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          LivePreviewScreen(streamId: conn.streamId),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -264,57 +186,53 @@ class _SignalMonitorScreenState extends State<SignalMonitorScreen> with SingleTi
     final srt = gateway.srtData;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: Image.asset('assets/images/logo.png', width: 24, height: 24),
-            ),
-            const SizedBox(width: 8),
-            const Text('SIGNAL MONITOR'),
-          ],
-        ),
+      appBar: makasnaAppBar(
+        title: 'Signal Monitor',
         actions: [
           IconButton(
-            icon: const Icon(Icons.videocam, color: MakasnaTheme.cyan),
-            tooltip: 'Launch Camera Broadcaster',
+            icon: const Icon(Icons.videocam),
+            tooltip: 'Buka Camera Broadcaster',
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const CameraBroadcasterScreen(isTabActive: true),
+                  builder: (_) =>
+                      const CameraBroadcasterScreen(isTabActive: true),
                 ),
               );
             },
           ),
           IconButton(
-            icon: const Icon(Icons.dns_outlined, color: MakasnaTheme.cyan),
-            tooltip: 'Switch Server / Guide',
+            icon: const Icon(Icons.dns_outlined),
+            tooltip: 'Ganti server / panduan',
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const WelcomeServerScreen(isSwitching: true)),
+                MaterialPageRoute(
+                    builder: (_) =>
+                        const WelcomeServerScreen(isSwitching: true)),
               );
             },
           ),
           IconButton(
             icon: gateway.isConnecting
                 ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: MakasnaTheme.cyan),
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: MakasnaTheme.cyan),
                   )
                 : const Icon(Icons.refresh),
+            tooltip: 'Refresh data',
             onPressed: () => gateway.refreshAll(),
           ),
         ],
       ),
       body: Column(
         children: [
-          // Telemetry overview cards
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(
+                MakasnaSpacing.md, MakasnaSpacing.md, MakasnaSpacing.md, 0),
             child: Row(
               children: [
                 Expanded(
@@ -326,7 +244,7 @@ class _SignalMonitorScreenState extends State<SignalMonitorScreen> with SingleTi
                     accentColor: MakasnaTheme.cyan,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: MakasnaSpacing.md),
                 Expanded(
                   child: MetricCard(
                     label: 'Listeners Out',
@@ -339,33 +257,19 @@ class _SignalMonitorScreenState extends State<SignalMonitorScreen> with SingleTi
               ],
             ),
           ),
-
-          // Subtabs
+          const SizedBox(height: MakasnaSpacing.md),
           Container(
             color: MakasnaTheme.panel,
             child: TabBar(
               controller: _tabController,
-              indicatorColor: MakasnaTheme.cyan,
-              labelColor: MakasnaTheme.cyan,
-              unselectedLabelColor: MakasnaTheme.textDim,
               tabs: [
                 Tab(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Text('INGEST PUBLISHERS'),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: MakasnaTheme.cyanDim,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '${srt.totalPublishers}',
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                        ),
-                      ),
+                      const SizedBox(width: MakasnaSpacing.sm),
+                      NavBadge(count: srt.totalPublishers),
                     ],
                   ),
                 ),
@@ -374,98 +278,67 @@ class _SignalMonitorScreenState extends State<SignalMonitorScreen> with SingleTi
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Text('ACTIVE LISTENERS'),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: const Color(0x333B82F6),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '${srt.totalReaders}',
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: MakasnaTheme.blueLight),
-                        ),
-                      ),
+                      const SizedBox(width: MakasnaSpacing.sm),
+                      NavBadge(
+                          count: srt.totalReaders,
+                          color: MakasnaTheme.blueLight),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-
-          // Subtab views
           Expanded(
             child: TabBarView(
               controller: _tabController,
               children: [
-                // Ingest Publishers View
                 srt.publishers.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.videocam_off_outlined, size: 40, color: MakasnaTheme.textDim),
-                            const SizedBox(height: 10),
-                            const Text(
-                              'No encoder publishers connected to port 8890',
-                              style: TextStyle(color: MakasnaTheme.textDim, fontSize: 13),
+                    ? EmptyState(
+                        icon: Icons.videocam_off_outlined,
+                        title: 'Belum ada encoder terhubung',
+                        subtitle:
+                            'Tidak ada publisher di port SRT ${gateway.config.srtPort}. '
+                            'Kirim feed dari OBS/vMix, atau broadcast langsung dari HP ini.',
+                        actionLabel: 'Broadcast dari HP ini',
+                        onAction: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const CameraBroadcasterScreen(
+                                  isTabActive: true),
                             ),
-                            const SizedBox(height: 14),
-                            ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: MakasnaTheme.cyan,
-                                foregroundColor: Colors.black,
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                              ),
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const CameraBroadcasterScreen(isTabActive: true),
-                                  ),
-                                );
-                              },
-                              icon: const Icon(Icons.videocam, size: 18),
-                              label: const Text(
-                                'BROADCAST FROM THIS PHONE',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                              ),
-                            ),
-                          ],
-                        ),
+                          );
+                        },
                       )
                     : RefreshIndicator(
                         color: MakasnaTheme.cyan,
                         onRefresh: () => gateway.refreshAll(),
-                        child: ListView.builder(
-                          padding: const EdgeInsets.all(12),
+                        child: ListView.separated(
+                          padding: MakasnaSpacing.screen,
                           itemCount: srt.publishers.length,
-                          itemBuilder: (context, i) => _buildConnectionCard(srt.publishers[i], true),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: MakasnaSpacing.md),
+                          itemBuilder: (context, i) =>
+                              _buildConnectionCard(srt.publishers[i], true),
                         ),
                       ),
-
-                // Active Listeners View
                 srt.readers.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            Icon(Icons.headphones_outlined, size: 40, color: MakasnaTheme.textDim),
-                            SizedBox(height: 10),
-                            Text(
-                              'No reader clients / receivers connected',
-                              style: TextStyle(color: MakasnaTheme.textDim, fontSize: 13),
-                            ),
-                          ],
-                        ),
+                    ? const EmptyState(
+                        icon: Icons.headphones_outlined,
+                        title: 'Belum ada listener terhubung',
+                        subtitle:
+                            'Tidak ada client / receiver yang sedang membaca feed dari gateway.',
                       )
                     : RefreshIndicator(
                         color: MakasnaTheme.cyan,
                         onRefresh: () => gateway.refreshAll(),
-                        child: ListView.builder(
-                          padding: const EdgeInsets.all(12),
+                        child: ListView.separated(
+                          padding: MakasnaSpacing.screen,
                           itemCount: srt.readers.length,
-                          itemBuilder: (context, i) => _buildConnectionCard(srt.readers[i], false),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: MakasnaSpacing.md),
+                          itemBuilder: (context, i) =>
+                              _buildConnectionCard(srt.readers[i], false),
                         ),
                       ),
               ],
@@ -473,6 +346,32 @@ class _SignalMonitorScreenState extends State<SignalMonitorScreen> with SingleTi
           ),
         ],
       ),
+    );
+  }
+}
+
+class _StatCell extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  const _StatCell({required this.label, required this.value, this.valueColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label.toUpperCase(), style: MakasnaText.overline),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: MakasnaText.mono.copyWith(
+            fontSize: 12.5,
+            color: valueColor ?? MakasnaTheme.textPrimary,
+          ),
+        ),
+      ],
     );
   }
 }

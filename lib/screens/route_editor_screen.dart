@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/design_system.dart';
 import '../core/theme.dart';
 import '../models/route_model.dart';
 import '../providers/gateway_provider.dart';
@@ -9,10 +10,10 @@ class RouteEditorScreen extends StatefulWidget {
   final String? prefillInboundStream;
 
   const RouteEditorScreen({
-    Key? key,
+    super.key,
     this.route,
     this.prefillInboundStream,
-  }) : super(key: key);
+  });
 
   @override
   State<RouteEditorScreen> createState() => _RouteEditorScreenState();
@@ -77,7 +78,10 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
     final r = widget.route;
 
     _nameController = TextEditingController(
-      text: r?.name ?? (widget.prefillInboundStream != null ? 'Route ${widget.prefillInboundStream}' : ''),
+      text: r?.name ??
+          (widget.prefillInboundStream != null
+              ? 'Route ${widget.prefillInboundStream}'
+              : ''),
     );
     _descController = TextEditingController(text: r?.description ?? '');
 
@@ -85,7 +89,8 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
     final ps = r?.primarySource ?? {};
     if (widget.prefillInboundStream != null) {
       _primaryType = 'inbound';
-      _pStreamIdController = TextEditingController(text: widget.prefillInboundStream);
+      _pStreamIdController =
+          TextEditingController(text: widget.prefillInboundStream);
       _pPortController = TextEditingController(text: '12100');
       _pUrlController = TextEditingController(text: '');
     } else if (r != null) {
@@ -97,9 +102,11 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
         _pStreamIdController = TextEditingController(text: streamPart);
       } else {
         _primaryType = pType;
-        _pStreamIdController = TextEditingController(text: ps['stream_id']?.toString() ?? '');
+        _pStreamIdController =
+            TextEditingController(text: ps['stream_id']?.toString() ?? '');
       }
-      _pPortController = TextEditingController(text: ps['port']?.toString() ?? '12100');
+      _pPortController =
+          TextEditingController(text: ps['port']?.toString() ?? '12100');
       _pUrlController = TextEditingController(text: pUrl);
     } else {
       _primaryType = 'inbound';
@@ -107,17 +114,22 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
       _pPortController = TextEditingController(text: '12100');
       _pUrlController = TextEditingController(text: '');
     }
-    _pLatencyController = TextEditingController(text: ps['latency']?.toString() ?? '200');
-    _pPassController = TextEditingController(text: ps['passphrase']?.toString() ?? '');
+    _pLatencyController =
+        TextEditingController(text: ps['latency']?.toString() ?? '200');
+    _pPassController =
+        TextEditingController(text: ps['passphrase']?.toString() ?? '');
 
     // Secondary Source initialization
     final ss = r?.secondarySource ?? {};
     _secEnabled = ss['enabled'] == true;
     _secType = ss['type']?.toString() ?? 'srt_listener';
-    _sPortController = TextEditingController(text: ss['port']?.toString() ?? '12101');
+    _sPortController =
+        TextEditingController(text: ss['port']?.toString() ?? '12101');
     _sUrlController = TextEditingController(text: ss['url']?.toString() ?? '');
-    _sLatencyController = TextEditingController(text: ss['latency']?.toString() ?? '200');
-    _sPassController = TextEditingController(text: ss['passphrase']?.toString() ?? '');
+    _sLatencyController =
+        TextEditingController(text: ss['latency']?.toString() ?? '200');
+    _sPassController =
+        TextEditingController(text: ss['passphrase']?.toString() ?? '');
 
     // Destinations initialization
     if (r != null && r.destinations.isNotEmpty) {
@@ -129,7 +141,8 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
               type: d['type']?.toString() ?? 'srt_caller',
               url: d['url']?.toString() ?? '',
               mode: d['mode']?.toString() ?? 'copy',
-              videoBitrate: int.tryParse(d['video_bitrate']?.toString() ?? '') ?? 4500,
+              videoBitrate:
+                  int.tryParse(d['video_bitrate']?.toString() ?? '') ?? 4500,
             ),
           );
         }
@@ -167,14 +180,16 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
           builder: (context, setDlgState) {
             return AlertDialog(
               backgroundColor: MakasnaTheme.panelElevated,
-              title: const Text('Add Fan-out Destination', style: TextStyle(color: Colors.white, fontSize: 16)),
+              title: const Text('Add Fan-out Destination',
+                  style: TextStyle(color: Colors.white, fontSize: 16)),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     TextFormField(
                       initialValue: label,
-                      decoration: const InputDecoration(labelText: 'Destination Label (e.g. vMix, YouTube)'),
+                      decoration: const InputDecoration(
+                          labelText: 'Destination Label (e.g. vMix, YouTube)'),
                       style: const TextStyle(color: Colors.white),
                       onChanged: (val) => label = val,
                     ),
@@ -182,31 +197,49 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                     DropdownButtonFormField<String>(
                       value: type,
                       dropdownColor: MakasnaTheme.panelElevated,
-                      decoration: const InputDecoration(labelText: 'Protocol / Mode'),
+                      decoration:
+                          const InputDecoration(labelText: 'Protocol / Mode'),
                       items: const [
-                        DropdownMenuItem(value: 'srt_caller', child: Text('SRT Caller (Push to Remote)')),
-                        DropdownMenuItem(value: 'srt_listener', child: Text('SRT Listener (Wait for Pull)')),
-                        DropdownMenuItem(value: 'rtmp', child: Text('RTMP Stream (YouTube / Facebook)')),
+                        DropdownMenuItem(
+                            value: 'srt_caller',
+                            child: Text('SRT Caller (Push to Remote)')),
+                        DropdownMenuItem(
+                            value: 'srt_listener',
+                            child: Text('SRT Listener (Wait for Pull)')),
+                        DropdownMenuItem(
+                            value: 'rtmp',
+                            child: Text('RTMP Stream (YouTube / Facebook)')),
                       ],
-                      onChanged: (val) => setDlgState(() => type = val ?? 'srt_caller'),
+                      onChanged: (val) =>
+                          setDlgState(() => type = val ?? 'srt_caller'),
                     ),
                     const SizedBox(height: 10),
                     TextFormField(
                       initialValue: url,
-                      decoration: const InputDecoration(labelText: 'Destination URL (srt:// or rtmp://)'),
-                      style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 13),
+                      decoration: const InputDecoration(
+                          labelText: 'Destination URL (srt:// or rtmp://)'),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontFamily: 'monospace',
+                          fontSize: 13),
                       onChanged: (val) => url = val,
                     ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
                       value: mode,
                       dropdownColor: MakasnaTheme.panelElevated,
-                      decoration: const InputDecoration(labelText: 'Encoding Mode'),
+                      decoration:
+                          const InputDecoration(labelText: 'Encoding Mode'),
                       items: const [
-                        DropdownMenuItem(value: 'copy', child: Text('Passthrough (Copy Original 0% CPU)')),
-                        DropdownMenuItem(value: 'transcode', child: Text('Transcode / Re-encode')),
+                        DropdownMenuItem(
+                            value: 'copy',
+                            child: Text('Passthrough (Copy Original 0% CPU)')),
+                        DropdownMenuItem(
+                            value: 'transcode',
+                            child: Text('Transcode / Re-encode')),
                       ],
-                      onChanged: (val) => setDlgState(() => mode = val ?? 'copy'),
+                      onChanged: (val) =>
+                          setDlgState(() => mode = val ?? 'copy'),
                     ),
                   ],
                 ),
@@ -214,16 +247,21 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel', style: TextStyle(color: MakasnaTheme.textDim)),
+                  child: const Text('Cancel',
+                      style: TextStyle(color: MakasnaTheme.textDim)),
                 ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: MakasnaTheme.cyan, foregroundColor: Colors.black),
+                  style: ElevatedButton.styleFrom(
+                      backgroundColor: MakasnaTheme.cyan,
+                      foregroundColor: Colors.black),
                   onPressed: () {
                     if (url.trim().isNotEmpty) {
                       setState(() {
                         _destinations.add(
                           _DestinationItem(
-                            label: label.trim().isEmpty ? 'Destination' : label.trim(),
+                            label: label.trim().isEmpty
+                                ? 'Destination'
+                                : label.trim(),
                             type: type,
                             url: url.trim(),
                             mode: mode,
@@ -310,19 +348,17 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
 
       if (mounted) {
         if (ok) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              backgroundColor: MakasnaTheme.green,
-              content: Text('Route "${_nameController.text.trim()}" saved successfully!'),
-            ),
+          showMakasnaSnackBar(
+            context,
+            'Route "${_nameController.text.trim()}" berhasil disimpan.',
+            tone: MakasnaTone.success,
           );
           Navigator.pop(context);
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              backgroundColor: MakasnaTheme.red,
-              content: Text('Failed to save route. Check connection or route parameters.'),
-            ),
+          showMakasnaSnackBar(
+            context,
+            'Gagal menyimpan route. Periksa koneksi atau parameter route.',
+            tone: MakasnaTone.danger,
           );
         }
       }
@@ -337,23 +373,30 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
     final isEditing = widget.route != null;
 
     // Available inbound stream IDs
-    final inboundOptions = gateway.srtData.publishers.map((p) => p.streamId).toSet().toList();
-    if (_pStreamIdController.text.isNotEmpty && !inboundOptions.contains(_pStreamIdController.text)) {
+    final inboundOptions =
+        gateway.srtData.publishers.map((p) => p.streamId).toSet().toList();
+    if (_pStreamIdController.text.isNotEmpty &&
+        !inboundOptions.contains(_pStreamIdController.text)) {
       inboundOptions.add(_pStreamIdController.text);
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? 'EDIT GATEWAY ROUTE' : 'CREATE NEW ROUTE'),
+      appBar: makasnaAppBar(
+        title: isEditing ? 'Edit gateway route' : 'Create new route',
         actions: [
           TextButton.icon(
             onPressed: _isSaving ? null : _handleSave,
             icon: _isSaving
-                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: MakasnaTheme.cyan))
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: MakasnaTheme.cyan))
                 : const Icon(Icons.check, color: MakasnaTheme.cyan, size: 18),
             label: Text(
               isEditing ? 'UPDATE' : 'SAVE',
-              style: const TextStyle(color: MakasnaTheme.cyan, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                  color: MakasnaTheme.cyan, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -367,26 +410,33 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
             children: [
               // 1. Basic Route Info
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: MakasnaTheme.panelElevated,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: MakasnaTheme.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('ROUTE INFORMATION', style: TextStyle(color: MakasnaTheme.cyan, fontWeight: FontWeight.bold, fontSize: 11)),
+                    const Text('ROUTE INFORMATION',
+                        style: TextStyle(
+                            color: MakasnaTheme.cyan,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11)),
                     const SizedBox(height: 10),
                     TextFormField(
                       controller: _nameController,
                       style: const TextStyle(color: Colors.white, fontSize: 14),
                       decoration: const InputDecoration(
                         labelText: 'Route Name *',
-                        prefixIcon: Icon(Icons.alt_route, color: MakasnaTheme.cyan, size: 18),
+                        prefixIcon: Icon(Icons.alt_route,
+                            color: MakasnaTheme.cyan, size: 18),
                         hintText: 'e.g. Main Program, Camera 1 Ingest',
                       ),
-                      validator: (val) => val == null || val.trim().isEmpty ? 'Route name is required' : null,
+                      validator: (val) => val == null || val.trim().isEmpty
+                          ? 'Route name is required'
+                          : null,
                     ),
                     const SizedBox(height: 10),
                     TextFormField(
@@ -394,7 +444,8 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                       style: const TextStyle(color: Colors.white, fontSize: 13),
                       decoration: const InputDecoration(
                         labelText: 'Description / Route Notes',
-                        prefixIcon: Icon(Icons.notes, color: MakasnaTheme.textDim, size: 18),
+                        prefixIcon: Icon(Icons.notes,
+                            color: MakasnaTheme.textDim, size: 18),
                         hintText: 'Broadcast purpose or operator notes',
                       ),
                     ),
@@ -405,48 +456,73 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
 
               // 2. Primary Source Config
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: MakasnaTheme.panelElevated,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: MakasnaTheme.cyan.withOpacity(0.3)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('PRIMARY SOURCE CONFIGURATION', style: TextStyle(color: MakasnaTheme.cyan, fontWeight: FontWeight.bold, fontSize: 11)),
+                    const Text('PRIMARY SOURCE CONFIGURATION',
+                        style: TextStyle(
+                            color: MakasnaTheme.cyan,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11)),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
                       value: _primaryType,
                       dropdownColor: MakasnaTheme.panelElevated,
-                      decoration: const InputDecoration(labelText: 'Video Input Source Type'),
+                      decoration: const InputDecoration(
+                          labelText: 'Video Input Source Type'),
                       items: const [
-                        DropdownMenuItem(value: 'inbound', child: Text('Live Inbound SRT (Active Ingest Feed)')),
-                        DropdownMenuItem(value: 'srt_listener', child: Text('SRT Listener (Gateway Listens on Port)')),
-                        DropdownMenuItem(value: 'srt_caller', child: Text('SRT Caller (Gateway Pulls from Remote)')),
+                        DropdownMenuItem(
+                            value: 'inbound',
+                            child:
+                                Text('Live Inbound SRT (Active Ingest Feed)')),
+                        DropdownMenuItem(
+                            value: 'srt_listener',
+                            child:
+                                Text('SRT Listener (Gateway Listens on Port)')),
+                        DropdownMenuItem(
+                            value: 'srt_caller',
+                            child:
+                                Text('SRT Caller (Gateway Pulls from Remote)')),
                       ],
-                      onChanged: (val) => setState(() => _primaryType = val ?? 'inbound'),
+                      onChanged: (val) =>
+                          setState(() => _primaryType = val ?? 'inbound'),
                     ),
                     const SizedBox(height: 10),
-
                     if (_primaryType == 'inbound') ...[
                       if (inboundOptions.isNotEmpty)
                         DropdownButtonFormField<String>(
-                          value: inboundOptions.contains(_pStreamIdController.text) ? _pStreamIdController.text : inboundOptions.first,
+                          value:
+                              inboundOptions.contains(_pStreamIdController.text)
+                                  ? _pStreamIdController.text
+                                  : inboundOptions.first,
                           dropdownColor: MakasnaTheme.panelElevated,
                           decoration: const InputDecoration(
                             labelText: 'Select Active Inbound SRT Publisher',
-                            prefixIcon: Icon(Icons.videocam, color: MakasnaTheme.green, size: 18),
+                            prefixIcon: Icon(Icons.videocam,
+                                color: MakasnaTheme.green, size: 18),
                           ),
-                          items: inboundOptions.map((s) => DropdownMenuItem(value: s, child: Text('Live Feed: $s'))).toList(),
+                          items: inboundOptions
+                              .map((s) => DropdownMenuItem(
+                                  value: s, child: Text('Live Feed: $s')))
+                              .toList(),
                           onChanged: (val) {
-                            if (val != null) setState(() => _pStreamIdController.text = val);
+                            if (val != null)
+                              setState(() => _pStreamIdController.text = val);
                           },
                         )
                       else
                         TextFormField(
                           controller: _pStreamIdController,
-                          style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 13),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontFamily: 'monospace',
+                              fontSize: 13),
                           decoration: const InputDecoration(
                             labelText: 'Inbound Feed Stream ID',
                             hintText: 'e.g. MobileTest, RANS, CAM1',
@@ -459,8 +535,12 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                             child: TextFormField(
                               controller: _pPortController,
                               keyboardType: TextInputType.number,
-                              style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 13),
-                              decoration: const InputDecoration(labelText: 'SRT Listen Port (e.g. 12100)'),
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'monospace',
+                                  fontSize: 13),
+                              decoration: const InputDecoration(
+                                  labelText: 'SRT Listen Port (e.g. 12100)'),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -468,8 +548,12 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                             child: TextFormField(
                               controller: _pLatencyController,
                               keyboardType: TextInputType.number,
-                              style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 13),
-                              decoration: const InputDecoration(labelText: 'Latency (ms)', suffixText: 'ms'),
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'monospace',
+                                  fontSize: 13),
+                              decoration: const InputDecoration(
+                                  labelText: 'Latency (ms)', suffixText: 'ms'),
                             ),
                           ),
                         ],
@@ -477,13 +561,21 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                       const SizedBox(height: 10),
                       TextFormField(
                         controller: _pPassController,
-                        style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 13),
-                        decoration: const InputDecoration(labelText: 'SRT Passphrase (Optional)', hintText: 'Leave blank for unencrypted'),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontFamily: 'monospace',
+                            fontSize: 13),
+                        decoration: const InputDecoration(
+                            labelText: 'SRT Passphrase (Optional)',
+                            hintText: 'Leave blank for unencrypted'),
                       ),
                     ] else ...[
                       TextFormField(
                         controller: _pUrlController,
-                        style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 13),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontFamily: 'monospace',
+                            fontSize: 13),
                         decoration: const InputDecoration(
                           labelText: 'Remote SRT URL',
                           hintText: 'srt://encoder-host:port?streamid=...',
@@ -497,11 +589,14 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
 
               // 3. Secondary Failover Source
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: MakasnaTheme.panelElevated,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: _secEnabled ? MakasnaTheme.amber.withOpacity(0.4) : MakasnaTheme.border),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                      color: _secEnabled
+                          ? MakasnaTheme.amber.withOpacity(0.4)
+                          : MakasnaTheme.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -511,7 +606,10 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                       children: [
                         const Text(
                           'FAILOVER BACKUP SOURCE',
-                          style: TextStyle(color: MakasnaTheme.amber, fontWeight: FontWeight.bold, fontSize: 11),
+                          style: TextStyle(
+                              color: MakasnaTheme.amber,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11),
                         ),
                         Switch(
                           value: _secEnabled,
@@ -525,12 +623,18 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                       DropdownButtonFormField<String>(
                         value: _secType,
                         dropdownColor: MakasnaTheme.panelElevated,
-                        decoration: const InputDecoration(labelText: 'Backup Source Type'),
+                        decoration: const InputDecoration(
+                            labelText: 'Backup Source Type'),
                         items: const [
-                          DropdownMenuItem(value: 'srt_listener', child: Text('SRT Listener (Backup Port)')),
-                          DropdownMenuItem(value: 'srt_caller', child: Text('SRT Caller (Pull Backup URL)')),
+                          DropdownMenuItem(
+                              value: 'srt_listener',
+                              child: Text('SRT Listener (Backup Port)')),
+                          DropdownMenuItem(
+                              value: 'srt_caller',
+                              child: Text('SRT Caller (Pull Backup URL)')),
                         ],
-                        onChanged: (val) => setState(() => _secType = val ?? 'srt_listener'),
+                        onChanged: (val) =>
+                            setState(() => _secType = val ?? 'srt_listener'),
                       ),
                       const SizedBox(height: 10),
                       if (_secType == 'srt_listener')
@@ -540,8 +644,13 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                               child: TextFormField(
                                 controller: _sPortController,
                                 keyboardType: TextInputType.number,
-                                style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 13),
-                                decoration: const InputDecoration(labelText: 'Backup Listen Port (e.g. 12101)'),
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontFamily: 'monospace',
+                                    fontSize: 13),
+                                decoration: const InputDecoration(
+                                    labelText:
+                                        'Backup Listen Port (e.g. 12101)'),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -549,8 +658,13 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                               child: TextFormField(
                                 controller: _sLatencyController,
                                 keyboardType: TextInputType.number,
-                                style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 13),
-                                decoration: const InputDecoration(labelText: 'Latency (ms)', suffixText: 'ms'),
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontFamily: 'monospace',
+                                    fontSize: 13),
+                                decoration: const InputDecoration(
+                                    labelText: 'Latency (ms)',
+                                    suffixText: 'ms'),
                               ),
                             ),
                           ],
@@ -558,8 +672,13 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                       else
                         TextFormField(
                           controller: _sUrlController,
-                          style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 13),
-                          decoration: const InputDecoration(labelText: 'Backup SRT URL', hintText: 'srt://backup-host:port'),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontFamily: 'monospace',
+                              fontSize: 13),
+                          decoration: const InputDecoration(
+                              labelText: 'Backup SRT URL',
+                              hintText: 'srt://backup-host:port'),
                         ),
                     ],
                   ],
@@ -569,10 +688,10 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
 
               // 4. Destinations (Fan-outs)
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: MakasnaTheme.panelElevated,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: MakasnaTheme.border),
                 ),
                 child: Column(
@@ -583,12 +702,18 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                       children: [
                         const Text(
                           'FAN-OUT DESTINATIONS (OUTPUTS)',
-                          style: TextStyle(color: MakasnaTheme.cyan, fontWeight: FontWeight.bold, fontSize: 11),
+                          style: TextStyle(
+                              color: MakasnaTheme.cyan,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11),
                         ),
                         TextButton.icon(
                           onPressed: _addDestination,
-                          icon: const Icon(Icons.add, size: 16, color: MakasnaTheme.cyan),
-                          label: const Text('Add Fan-out', style: TextStyle(color: MakasnaTheme.cyan, fontSize: 11)),
+                          icon: const Icon(Icons.add,
+                              size: 16, color: MakasnaTheme.cyan),
+                          label: const Text('Add Fan-out',
+                              style: TextStyle(
+                                  color: MakasnaTheme.cyan, fontSize: 11)),
                         ),
                       ],
                     ),
@@ -598,7 +723,8 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                         padding: EdgeInsets.symmetric(vertical: 12),
                         child: Text(
                           'No destinations configured. Add at least 1 fan-out destination (e.g. vMix Playout or YouTube).',
-                          style: TextStyle(color: MakasnaTheme.textDim, fontSize: 12),
+                          style: TextStyle(
+                              color: MakasnaTheme.textDim, fontSize: 12),
                           textAlign: TextAlign.center,
                         ),
                       )
@@ -617,14 +743,18 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                           child: Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: MakasnaTheme.cyanDim,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
                                   d.type.toUpperCase().replaceAll('_', ' '),
-                                  style: const TextStyle(color: MakasnaTheme.cyan, fontSize: 9.5, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(
+                                      color: MakasnaTheme.cyan,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.bold),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -632,10 +762,17 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(d.label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                                    Text(d.label,
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold)),
                                     Text(
                                       d.url,
-                                      style: const TextStyle(color: MakasnaTheme.textDim, fontSize: 10, fontFamily: 'monospace'),
+                                      style: const TextStyle(
+                                          color: MakasnaTheme.textDim,
+                                          fontSize: 11,
+                                          fontFamily: 'monospace'),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -643,8 +780,10 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.delete_outline, color: MakasnaTheme.red, size: 18),
-                                onPressed: () => setState(() => _destinations.removeAt(idx)),
+                                icon: const Icon(Icons.delete_outline,
+                                    color: MakasnaTheme.red, size: 18),
+                                onPressed: () =>
+                                    setState(() => _destinations.removeAt(idx)),
                               ),
                             ],
                           ),
@@ -656,19 +795,13 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
               const SizedBox(height: 20),
 
               // Save Button
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: MakasnaTheme.cyan,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
-                onPressed: _isSaving ? null : _handleSave,
-                icon: const Icon(Icons.save, size: 18),
-                label: Text(
-                  isEditing ? 'UPDATE ROUTE NOW' : 'CREATE & SAVE ROUTE NOW',
-                  style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.8),
-                ),
+              MakasnaButton.primary(
+                label:
+                    isEditing ? 'Update route now' : 'Create & save route now',
+                icon: Icons.save,
+                isLoading: _isSaving,
+                loadingLabel: 'Menyimpan route…',
+                onPressed: _handleSave,
               ),
             ],
           ),

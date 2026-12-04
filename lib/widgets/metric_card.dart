@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/design_system.dart';
 import '../core/theme.dart';
 
 class MetricCard extends StatelessWidget {
@@ -9,22 +10,21 @@ class MetricCard extends StatelessWidget {
   final Color accentColor;
 
   const MetricCard({
-    Key? key,
+    super.key,
     required this.label,
     required this.value,
     this.subtext,
     required this.icon,
     this.accentColor = MakasnaTheme.cyan,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: MakasnaTheme.panelElevated,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: MakasnaTheme.border),
+    return MakasnaCard(
+      color: MakasnaTheme.panelElevated,
+      padding: const EdgeInsets.symmetric(
+        horizontal: MakasnaSpacing.md,
+        vertical: MakasnaSpacing.md,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,37 +32,32 @@ class MetricCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                label.toUpperCase(),
-                style: const TextStyle(
-                  color: MakasnaTheme.textDim,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
+              Expanded(
+                child: Text(
+                  label.toUpperCase(),
+                  style: MakasnaText.overline,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Icon(icon, size: 14, color: accentColor),
+              Icon(icon, size: 16, color: accentColor),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: MakasnaSpacing.sm),
           Text(
             value,
-            style: TextStyle(
-              color: Colors.white,
+            style: MakasnaText.mono.copyWith(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              fontFamily: 'monospace',
+              color: MakasnaTheme.textPrimary,
             ),
           ),
           if (subtext != null) ...[
             const SizedBox(height: 2),
             Text(
               subtext!,
-              style: TextStyle(
-                color: accentColor.withOpacity(0.9),
-                fontSize: 10.5,
+              style: MakasnaText.monoSmall.copyWith(
+                color: accentColor,
                 fontWeight: FontWeight.w600,
-                fontFamily: 'monospace',
               ),
             ),
           ],
